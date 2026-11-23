@@ -1,11 +1,15 @@
 
 package footballmanager;
 
-public abstract class Player {
+public abstract class Player implements PlayerAbility {
 
     private String name;
     private int age;
     private int goals;
+
+    private boolean goalScorerBonus;
+    private boolean captainBonus;
+    private boolean tacklingBonus;
 
     public Player(String name, int age) {
 
@@ -76,12 +80,79 @@ public abstract class Player {
         this.goals = goals;
     }
 
+    public boolean hasGoalScorerBonus() {
+        return goalScorerBonus;
+    }
+
+    public boolean hasCaptainBonus() {
+        return captainBonus;
+    }
+
+    public boolean hasTacklingBonus() {
+        return tacklingBonus;
+    }
+
+    public void setGoalScorerBonus(boolean value) {
+        goalScorerBonus = value;
+    }
+
+    public void setCaptainBonus(boolean value) {
+        captainBonus = value;
+    }
+
+    public void setTacklingBonus(boolean value) {
+        tacklingBonus = value;
+    }
+
+    public PlayerAbility getDecoratedAbility() {
+
+        PlayerAbility ability = this;
+
+        if (goalScorerBonus) {
+            ability = new GoalScorerDecorator(ability);
+        }
+
+        if (captainBonus) {
+            ability = new CaptainDecorator(ability);
+        }
+
+        if (tacklingBonus) {
+            ability = new TacklingDecorator(ability);
+        }
+
+        return ability;
+    }
+
     public abstract String getPosition();
 
+    @Override
+    public abstract String getSpecialAbility();
+
+    @Override
+    public abstract int calculatePerformance();
+
     public void showInfo() {
+
+        PlayerAbility ability = getDecoratedAbility();
+
+        int performance = ability.calculatePerformance();
+        String rank = PlayerRank.getRank(performance);
+
         System.out.println("Nev: " + name);
         System.out.println("Eletkor: " + age);
         System.out.println("Golok: " + goals);
         System.out.println("Poszt: " + getPosition());
+
+        System.out.println(
+                "Specialis kepesseg: " + ability.getSpecialAbility()
+        );
+
+        System.out.println(
+                "Teljesitmeny: " + performance
+        );
+
+        System.out.println(
+                "Jatekos rangja: " + rank
+        );
     }
 }

@@ -3,19 +3,18 @@ package footballmanager;
 
 import java.util.Scanner;
 import java.util.ArrayList;
+import java.util.Comparator;
 
 public class Main {
 
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
-
-        // Korabban mentett adatok betoltese
         ArrayList<Team> teams = FileManager.load();
 
         int valasztas = 0;
 
-        while (valasztas != 8) {
+        while (valasztas != 10) {
 
             System.out.println("\n===== FOOTBALL TEAM MANAGER =====");
             System.out.println("1. Uj csapat letrehozasa");
@@ -23,112 +22,93 @@ public class Main {
             System.out.println("3. Csapatok listazasa");
             System.out.println("4. Jatekosok listazasa");
             System.out.println("5. Gol rogzitese");
-            System.out.println("6. Jatekosok rendezese");
+            System.out.println("6. Jatekosok rendezese golok szerint");
             System.out.println("7. Jatekos torlese");
-            System.out.println("8. Kilepes");
+            System.out.println("8. Csapatonkenti ranglista");
+            System.out.println("9. Jatekosbonuszok kezelese");
+            System.out.println("10. Mentes es kilepes");
 
             System.out.print("Valasztas: ");
 
-            if (scanner.hasNextInt()) {
-                valasztas = scanner.nextInt();
-            } else {
+            if (!scanner.hasNextInt()) {
                 System.out.println("Kerlek szamot adj meg!");
                 scanner.nextLine();
                 continue;
             }
 
+            valasztas = scanner.nextInt();
+            scanner.nextLine();
+
             switch (valasztas) {
 
-                case 1:
-                    System.out.print("Add meg a csapat nevet: ");
-                    scanner.nextLine();
+                case 1: {
 
+                    System.out.print("Add meg a csapat nevet: ");
                     String teamName = scanner.nextLine();
 
                     if (teamName.isBlank()) {
                         System.out.println("A csapat neve nem lehet ures!");
                     } else if (teamName.contains(";")) {
-                        System.out.println("A nev nem tartalmazhat pontosvesszot!");
+                        System.out.println(
+                                "A nev nem tartalmazhat pontosvesszot!"
+                        );
                     } else {
                         Team newTeam = new Team(teamName);
                         teams.add(newTeam);
 
-                        System.out.println("Csapat sikeresen letrehozva!");
+                        System.out.println(
+                                "Csapat sikeresen letrehozva!"
+                        );
                     }
+
                     break;
+                }
 
-                case 2:
+                case 2: {
+
                     if (teams.isEmpty()) {
-                        System.out.println("Eloszor hozz letre egy csapatot!");
+                        System.out.println(
+                                "Eloszor hozz letre egy csapatot!"
+                        );
                         break;
                     }
 
-                    System.out.println("Valassz csapatot:");
+                    Team selectedTeam = selectTeam(scanner, teams);
 
-                    for (int i = 0; i < teams.size(); i++) {
-                        System.out.println((i + 1) + ". " +
-                                teams.get(i).getName());
-                    }
-
-                    System.out.print("Csapat sorszama: ");
-
-                    if (!scanner.hasNextInt()) {
-                        System.out.println("Ervenytelen csapatszam!");
-                        scanner.nextLine();
+                    if (selectedTeam == null) {
                         break;
                     }
-
-                    int teamIndex = scanner.nextInt();
-                    scanner.nextLine();
-
-                    if (teamIndex < 1 || teamIndex > teams.size()) {
-                        System.out.println("Ervenytelen csapat!");
-                        break;
-                    }
-
-                    Team selectedTeam = teams.get(teamIndex - 1);
 
                     System.out.print("Jatekos neve: ");
                     String playerName = scanner.nextLine();
 
-                    if (playerName.isBlank()) {
-                        System.out.println("A nev nem lehet ures!");
-                        break;
-                    }
-
-                    if (playerName.contains(";")) {
-                        System.out.println("A nev nem tartalmazhat pontosvesszot!");
-                        break;
-                    }
-
                     System.out.print("Jatekos eletkora: ");
 
                     if (!scanner.hasNextInt()) {
-                        System.out.println("Az eletkornak szamnak kell lennie!");
+                        System.out.println("Ervenytelen eletkor!");
                         scanner.nextLine();
                         break;
                     }
 
                     int age = scanner.nextInt();
+                    scanner.nextLine();
 
-                    if (age < 1 || age > 100) {
-                        System.out.println("Ervenytelen eletkor!");
-                        break;
-                    }
-
-                    System.out.println("1. Mezonyjatekos");
-                    System.out.println("2. Kapus");
-                    System.out.print("Jatekos tipusa: ");
+                    System.out.println("\nValaszd ki a jatekos posztjat:");
+                    System.out.println("1. Csatar");
+                    System.out.println("2. Kozeppalyas");
+                    System.out.println("3. Vedo");
+                    System.out.println("4. Kapus");
+                    System.out.print("Jatekos posztja: ");
 
                     if (!scanner.hasNextInt()) {
-                        System.out.println("Ervenytelen tipus!");
+                        System.out.println("Ervenytelen poszt!");
                         scanner.nextLine();
                         break;
                     }
 
                     int type = scanner.nextInt();
+                    scanner.nextLine();
 
-                    // Jatekos letrehozasa Factory segitsegevel
                     try {
 
                         Player newPlayer = PlayerFactory.createPlayer(
@@ -137,136 +117,124 @@ public class Main {
 
                         selectedTeam.addPlayer(newPlayer);
 
-                        System.out.println("Jatekos sikeresen hozzaadva!");
+                        System.out.println(
+                                "Jatekos sikeresen hozzaadva!"
+                        );
+
+                        newPlayer.showInfo();
 
                     } catch (InvalidPlayerException e) {
 
-                        System.out.println("Hiba: " + e.getMessage());
+                        System.out.println(
+                                "Hiba: " + e.getMessage()
+                        );
                     }
 
                     break;
+                }
 
-                case 3:
+                case 3: {
+
                     if (teams.isEmpty()) {
-                        System.out.println("Meg nincs letrehozott csapat!");
+                        System.out.println(
+                                "Meg nincs letrehozott csapat!"
+                        );
                     } else {
-                        System.out.println("===== CSAPATOK =====");
+
+                        System.out.println("\n===== CSAPATOK =====");
 
                         for (Team team : teams) {
                             System.out.println(team.getName());
                         }
                     }
-                    break;
 
-                case 4:
+                    break;
+                }
+
+                case 4: {
+
                     if (teams.isEmpty()) {
                         System.out.println("Nincs meg csapat!");
                     } else {
+
                         for (Team team : teams) {
                             team.showPlayers();
                         }
                     }
-                    break;
 
-                case 5:
+                    break;
+                }
+
+                case 5: {
+
                     if (teams.isEmpty()) {
                         System.out.println("Nincs meg csapat!");
                         break;
                     }
 
-                    System.out.println("Valassz csapatot:");
+                    Team goalTeam = selectTeam(scanner, teams);
 
-                    for (int i = 0; i < teams.size(); i++) {
-                        System.out.println((i + 1) + ". " +
-                                teams.get(i).getName());
+                    if (goalTeam == null) {
+                        break;
                     }
 
-                    System.out.print("Csapat sorszama: ");
+                    Player goalPlayer = selectPlayer(
+                            scanner, goalTeam
+                    );
+
+                    if (goalPlayer == null) {
+                        break;
+                    }
+
+                    System.out.print(
+                            "Hany golt szeretnel rogizteni? "
+                    );
 
                     if (!scanner.hasNextInt()) {
-                        System.out.println("Ervenytelen szam!");
-                        scanner.nextLine();
-                        break;
-                    }
-
-                    int goalTeamIndex = scanner.nextInt() - 1;
-
-                    if (goalTeamIndex < 0 ||
-                            goalTeamIndex >= teams.size()) {
-                        System.out.println("Ervenytelen csapat!");
-                        break;
-                    }
-
-                    Team goalTeam = teams.get(goalTeamIndex);
-
-                    if (goalTeam.getPlayers().isEmpty()) {
-                        System.out.println("Nincs jatekos a csapatban!");
-                        break;
-                    }
-
-                    System.out.println("Valassz jatekost:");
-
-                    for (int i = 0;
-                         i < goalTeam.getPlayers().size();
-                         i++) {
-
-                        System.out.println((i + 1) + ". " +
-                                goalTeam.getPlayers().get(i).getName());
-                    }
-
-                    System.out.print("Jatekos sorszama: ");
-
-                    if (!scanner.hasNextInt()) {
-                        System.out.println("Ervenytelen szam!");
-                        scanner.nextLine();
-                        break;
-                    }
-
-                    int goalPlayerIndex = scanner.nextInt() - 1;
-
-                    if (goalPlayerIndex < 0 ||
-                            goalPlayerIndex >= goalTeam.getPlayers().size()) {
-                        System.out.println("Ervenytelen jatekos!");
-                        break;
-                    }
-
-                    Player goalPlayer =
-                            goalTeam.getPlayers().get(goalPlayerIndex);
-
-                    System.out.print("Hany golt szeretnel rogizteni? ");
-
-                    if (!scanner.hasNextInt()) {
-                        System.out.println("Kerlek szamot adj meg!");
+                        System.out.println(
+                                "Kerlek szamot adj meg!"
+                        );
                         scanner.nextLine();
                         break;
                     }
 
                     int goalAmount = scanner.nextInt();
+                    scanner.nextLine();
 
-                    if (goalAmount <= 0) {
-                        System.out.println("Legalabb 1 golt kell megadni!");
-                        break;
+                    try {
+
+                        goalPlayer.addGoals(goalAmount);
+
+                        System.out.println(
+                                "Golok sikeresen rogzitve!"
+                        );
+
+                        System.out.println(
+                                "Osszes gol: " + goalPlayer.getGoals()
+                        );
+
+                        System.out.println(
+                                "Uj teljesitmeny: "
+                                        + getPerformance(goalPlayer)
+                        );
+
+                        System.out.println(
+                                "Uj rang: "
+                                        + PlayerRank.getPlayerRank(goalPlayer)
+                        );
+
+                    } catch (IllegalArgumentException e) {
+
+                        System.out.println(
+                                "Hiba: " + e.getMessage()
+                        );
                     }
 
-                    if (goalAmount >
-                            Integer.MAX_VALUE - goalPlayer.getGoals()) {
-                        System.out.println("Tul nagy golmennyiseg!");
-                        break;
-                    }
-
-                    goalPlayer.addGoals(goalAmount);
-
-                    System.out.println(
-                            "Sikeresen rogzitettel " + goalAmount + " golt!"
-                    );
-
-                    System.out.println(
-                            goalPlayer.getName() +
-                                    " osszes golja: " + goalPlayer.getGoals()
-                    );
                     break;
+                }
 
-                case 6:
+                case 6: {
+
                     if (teams.isEmpty()) {
                         System.out.println("Nincs meg csapat!");
                         break;
@@ -274,106 +242,430 @@ public class Main {
 
                     for (Team team : teams) {
 
-                        ArrayList<Player> players = team.getPlayers();
+                        ArrayList<Player> players =
+                                team.getPlayers();
 
-                        players.sort((p1, p2) ->
-                                Integer.compare(
-                                        p2.getGoals(),
-                                        p1.getGoals()
-                                )
+                        players.sort(
+                                Comparator.comparingInt(
+                                        Player::getGoals
+                                ).reversed()
                         );
 
-                        System.out.println("Csapat: " + team.getName());
+                        System.out.println(
+                                "\nCsapat: " + team.getName()
+                        );
 
                         for (Player player : players) {
+
                             System.out.println(
-                                    player.getName() +
-                                            " - Golok: " + player.getGoals()
+                                    player.getName()
+                                            + " - Golok: "
+                                            + player.getGoals()
                             );
                         }
                     }
-                    break;
 
-                case 7:
+                    break;
+                }
+
+                case 7: {
+
                     if (teams.isEmpty()) {
                         System.out.println("Nincs meg csapat!");
                         break;
                     }
 
-                    System.out.println("Valassz csapatot:");
+                    Team deleteTeam = selectTeam(
+                            scanner, teams
+                    );
 
-                    for (int i = 0; i < teams.size(); i++) {
-                        System.out.println((i + 1) + ". " +
-                                teams.get(i).getName());
-                    }
-
-                    System.out.print("Csapat sorszama: ");
-
-                    if (!scanner.hasNextInt()) {
-                        System.out.println("Ervenytelen szam!");
-                        scanner.nextLine();
+                    if (deleteTeam == null) {
                         break;
                     }
 
-                    int deleteTeamIndex = scanner.nextInt() - 1;
+                    Player deletedPlayer = selectPlayer(
+                            scanner, deleteTeam
+                    );
 
-                    if (deleteTeamIndex < 0 ||
-                            deleteTeamIndex >= teams.size()) {
-                        System.out.println("Ervenytelen csapat!");
+                    if (deletedPlayer == null) {
                         break;
                     }
-
-                    Team deleteTeam = teams.get(deleteTeamIndex);
-
-                    if (deleteTeam.getPlayers().isEmpty()) {
-                        System.out.println("Nincs torolheto jatekos!");
-                        break;
-                    }
-
-                    for (int i = 0;
-                         i < deleteTeam.getPlayers().size();
-                         i++) {
-
-                        System.out.println((i + 1) + ". " +
-                                deleteTeam.getPlayers().get(i).getName());
-                    }
-
-                    System.out.print("Torolni kivant jatekos sorszama: ");
-
-                    if (!scanner.hasNextInt()) {
-                        System.out.println("Ervenytelen szam!");
-                        scanner.nextLine();
-                        break;
-                    }
-
-                    int deletePlayerIndex = scanner.nextInt() - 1;
-
-                    if (deletePlayerIndex < 0 ||
-                            deletePlayerIndex >= deleteTeam.getPlayers().size()) {
-                        System.out.println("Ervenytelen jatekos!");
-                        break;
-                    }
-
-                    Player deletedPlayer =
-                            deleteTeam.getPlayers().get(deletePlayerIndex);
 
                     deleteTeam.removePlayer(deletedPlayer);
 
-                    System.out.println("Jatekos sikeresen torolve!");
-                    break;
+                    System.out.println(
+                            "Jatekos sikeresen torolve!"
+                    );
 
-                case 8:
-                    // Adatok automatikus mentese kilepeskor
+                    break;
+                }
+
+                case 8: {
+
+                    if (teams.isEmpty()) {
+                        System.out.println(
+                                "Nincs meg csapat!"
+                        );
+                        break;
+                    }
+
+                    System.out.println(
+                            "\n===== CSAPATONKENTI RANGLISTAK ====="
+                    );
+
+                    for (Team team : teams) {
+
+                        System.out.println(
+                                "\n=================================="
+                        );
+
+                        System.out.println(
+                                "CSAPAT: " + team.getName()
+                        );
+
+                        System.out.println(
+                                "=================================="
+                        );
+
+                        if (team.getPlayers().isEmpty()) {
+
+                            System.out.println(
+                                    "Ebben a csapatban meg nincs jatekos."
+                            );
+
+                            continue;
+                        }
+
+                        // Masolat keszitese, hogy az eredeti
+                        // jatekossorrend ne valtozzon meg.
+                        ArrayList<Player> rankedPlayers =
+                                new ArrayList<>(team.getPlayers());
+
+                        // Rendezes vegso teljesitmeny szerint.
+                        rankedPlayers.sort(
+                                Comparator.comparingInt(
+                                        Main::getPerformance
+                                ).reversed()
+                        );
+
+                        int rankNumber = 1;
+
+                        for (Player player : rankedPlayers) {
+
+                            int performance =
+                                    getPerformance(player);
+
+                            String rank =
+                                    PlayerRank.getRank(performance);
+
+                            System.out.println(
+                                    rankNumber + ". "
+                                            + player.getName()
+                                            + " (" + player.getPosition() + ")"
+                            );
+
+                            System.out.println(
+                                    "   Teljesitmeny: "
+                                            + performance + " pont"
+                            );
+
+                            System.out.println(
+                                    "   Rang: " + rank
+                            );
+
+                            System.out.println(
+                                    "   Golok: " + player.getGoals()
+                            );
+
+                            System.out.println(
+                                    "   Bonuszok: " + getBonusSummary(player)
+                            );
+
+                            System.out.println();
+
+                            rankNumber++;
+                        }
+
+                        Player bestPlayer = rankedPlayers.get(0);
+
+                        System.out.println(
+                                "A csapat legjobb jatekosa: "
+                                        + bestPlayer.getName()
+                        );
+
+                        System.out.println(
+                                "Legmagasabb teljesitmeny: "
+                                        + getPerformance(bestPlayer)
+                                        + " pont"
+                        );
+                    }
+
+                    break;
+                }
+
+                case 9: {
+
+                    if (teams.isEmpty()) {
+                        System.out.println("Nincs meg csapat!");
+                        break;
+                    }
+
+                    Team bonusTeam = selectTeam(
+                            scanner, teams
+                    );
+
+                    if (bonusTeam == null) {
+                        break;
+                    }
+
+                    Player bonusPlayer = selectPlayer(
+                            scanner, bonusTeam
+                    );
+
+                    if (bonusPlayer == null) {
+                        break;
+                    }
+
+                    int bonusChoice = -1;
+
+                    while (bonusChoice != 4) {
+
+                        System.out.println(
+                                "\n===== JATEKOS BONUSZOK ====="
+                        );
+
+                        System.out.println(
+                                "Jatekos: " + bonusPlayer.getName()
+                        );
+
+                        System.out.println(
+                                "1. Gollovo bonusz (+15): "
+                                        + status(
+                                        bonusPlayer.hasGoalScorerBonus()
+                                )
+                        );
+
+                        System.out.println(
+                                "2. Csapatkapitany (+10): "
+                                        + status(
+                                        bonusPlayer.hasCaptainBonus()
+                                )
+                        );
+
+                        System.out.println(
+                                "3. Szereles (+8): "
+                                        + status(
+                                        bonusPlayer.hasTacklingBonus()
+                                )
+                        );
+
+                        System.out.println("4. Vissza");
+
+                        System.out.print("Valasztas: ");
+
+                        if (!scanner.hasNextInt()) {
+
+                            System.out.println(
+                                    "Ervenytelen valasztas!"
+                            );
+
+                            scanner.nextLine();
+                            continue;
+                        }
+
+                        bonusChoice = scanner.nextInt();
+                        scanner.nextLine();
+
+                        switch (bonusChoice) {
+
+                            case 1:
+
+                                bonusPlayer.setGoalScorerBonus(
+                                        !bonusPlayer.hasGoalScorerBonus()
+                                );
+
+                                break;
+
+                            case 2:
+
+                                bonusPlayer.setCaptainBonus(
+                                        !bonusPlayer.hasCaptainBonus()
+                                );
+
+                                break;
+
+                            case 3:
+
+                                bonusPlayer.setTacklingBonus(
+                                        !bonusPlayer.hasTacklingBonus()
+                                );
+
+                                break;
+
+                            case 4:
+                                break;
+
+                            default:
+
+                                System.out.println(
+                                        "Ervenytelen valasztas!"
+                                );
+
+                                continue;
+                        }
+
+                        if (bonusChoice != 4) {
+
+                            System.out.println(
+                                    "Bonusz sikeresen modositva!"
+                            );
+
+                            bonusPlayer.showInfo();
+                        }
+                    }
+
+                    break;
+                }
+
+                case 10: {
+
                     FileManager.save(teams);
 
-                    System.out.println("Program bezarasa...");
+                    System.out.println(
+                            "Program bezarasa..."
+                    );
+
                     break;
+                }
 
                 default:
-                    System.out.println("Ervenytelen valasztas!");
+
+                    System.out.println(
+                            "Ervenytelen valasztas!"
+                    );
             }
         }
 
         scanner.close();
+    }
+
+    private static Team selectTeam(
+            Scanner scanner,
+            ArrayList<Team> teams) {
+
+        System.out.println("\nValassz csapatot:");
+
+        for (int i = 0; i < teams.size(); i++) {
+
+            System.out.println(
+                    (i + 1) + ". " + teams.get(i).getName()
+            );
+        }
+
+        System.out.print("Csapat sorszama: ");
+
+        if (!scanner.hasNextInt()) {
+
+            System.out.println("Ervenytelen szam!");
+            scanner.nextLine();
+
+            return null;
+        }
+
+        int index = scanner.nextInt() - 1;
+        scanner.nextLine();
+
+        if (index < 0 || index >= teams.size()) {
+
+            System.out.println("Ervenytelen csapat!");
+            return null;
+        }
+
+        return teams.get(index);
+    }
+
+    private static Player selectPlayer(
+            Scanner scanner,
+            Team team) {
+
+        if (team.getPlayers().isEmpty()) {
+
+            System.out.println(
+                    "Nincs jatekos a csapatban!"
+            );
+
+            return null;
+        }
+
+        System.out.println("\nValassz jatekost:");
+
+        for (int i = 0; i < team.getPlayers().size(); i++) {
+
+            System.out.println(
+                    (i + 1) + ". "
+                            + team.getPlayers().get(i).getName()
+            );
+        }
+
+        System.out.print("Jatekos sorszama: ");
+
+        if (!scanner.hasNextInt()) {
+
+            System.out.println("Ervenytelen szam!");
+            scanner.nextLine();
+
+            return null;
+        }
+
+        int index = scanner.nextInt() - 1;
+        scanner.nextLine();
+
+        if (index < 0 || index >= team.getPlayers().size()) {
+
+            System.out.println(
+                    "Ervenytelen jatekos!"
+            );
+
+            return null;
+        }
+
+        return team.getPlayers().get(index);
+    }
+
+    private static int getPerformance(Player player) {
+
+        return player
+                .getDecoratedAbility()
+                .calculatePerformance();
+    }
+
+    private static String getBonusSummary(Player player) {
+
+        ArrayList<String> bonuses = new ArrayList<>();
+
+        if (player.hasGoalScorerBonus()) {
+            bonuses.add("Gollovo");
+        }
+
+        if (player.hasCaptainBonus()) {
+            bonuses.add("Csapatkapitany");
+        }
+
+        if (player.hasTacklingBonus()) {
+            bonuses.add("Szereles");
+        }
+
+        if (bonuses.isEmpty()) {
+            return "Nincs aktiv bonusz";
+        }
+
+        return String.join(", ", bonuses);
+    }
+
+    private static String status(boolean active) {
+
+        return active
+                ? "BEKAPCSOLVA"
+                : "KIKAPCSOLVA";
     }
 }

@@ -18,14 +18,19 @@ public class FileManager {
                 new FileWriter(fileName))) {
 
             for (Team team : teams) {
+
                 writer.println("TEAM;" + team.getName());
 
                 for (Player player : team.getPlayers()) {
+
                     writer.println("PLAYER;" +
                             player.getName() + ";" +
                             player.getAge() + ";" +
                             player.getPosition() + ";" +
-                            player.getGoals());
+                            player.getGoals() + ";" +
+                            player.hasGoalScorerBonus() + ";" +
+                            player.hasCaptainBonus() + ";" +
+                            player.hasTacklingBonus());
                 }
             }
 
@@ -36,7 +41,9 @@ public class FileManager {
             System.out.println("Adatok sikeresen mentve!");
 
         } catch (IOException e) {
-            System.out.println("Hiba a mentes soran: " + e.getMessage());
+            System.out.println(
+                    "Hiba a mentes soran: " + e.getMessage()
+            );
         }
     }
 
@@ -66,7 +73,9 @@ public class FileManager {
                 if (data[0].equals("TEAM")) {
 
                     if (data.length != 2) {
-                        throw new IllegalArgumentException("Hibas csapatadat!");
+                        throw new IllegalArgumentException(
+                                "Hibas csapatadat!"
+                        );
                     }
 
                     currentTeam = new Team(data[1]);
@@ -75,8 +84,10 @@ public class FileManager {
                 } else if (data[0].equals("PLAYER")
                         && currentTeam != null) {
 
-                    if (data.length != 5) {
-                        throw new IllegalArgumentException("Hibas jatekosadat!");
+                    if (data.length != 5 && data.length != 8) {
+                        throw new IllegalArgumentException(
+                                "Hibas jatekosadat!"
+                        );
                     }
 
                     String name = data[1];
@@ -84,23 +95,62 @@ public class FileManager {
                     String position = data[3];
                     int goals = Integer.parseInt(data[4]);
 
-                    int type;
+                    Player player;
 
-                    if (position.equals("Kapus")) {
-                        type = 2;
-                    } else if (position.equals("Mezonyjatekos")) {
-                        type = 1;
-                    } else {
-                        throw new InvalidPlayerException(
-                                "Ismeretlen jatekosposzt: " + position
+                    switch (position) {
+
+                        case "Csatar":
+                            player = PlayerFactory.createPlayer(
+                                    name, age, 1
+                            );
+                            break;
+
+                        case "Kozeppalyas":
+                            player = PlayerFactory.createPlayer(
+                                    name, age, 2
+                            );
+                            break;
+
+                        case "Vedo":
+                            player = PlayerFactory.createPlayer(
+                                    name, age, 3
+                            );
+                            break;
+
+                        case "Kapus":
+                            player = PlayerFactory.createPlayer(
+                                    name, age, 4
+                            );
+                            break;
+
+                        case "Mezonyjatekos":
+                            // Regi mentesek tamogatasa
+                            player = new FieldPlayer(name, age);
+                            break;
+
+                        default:
+                            throw new InvalidPlayerException(
+                                    "Ismeretlen jatekosposzt: " + position
+                            );
+                    }
+
+                    player.setGoals(goals);
+
+                    if (data.length == 8) {
+
+                        player.setGoalScorerBonus(
+                                parseBonus(data[5])
+                        );
+
+                        player.setCaptainBonus(
+                                parseBonus(data[6])
+                        );
+
+                        player.setTacklingBonus(
+                                parseBonus(data[7])
                         );
                     }
 
-                    Player player = PlayerFactory.createPlayer(
-                            name, age, type
-                    );
-
-                    player.setGoals(goals);
                     currentTeam.addPlayer(player);
 
                 } else {
@@ -113,10 +163,29 @@ public class FileManager {
             System.out.println("Adatok sikeresen betoltve!");
 
         } catch (IOException | RuntimeException e) {
-            System.out.println("Hiba a betoltes soran: " + e.getMessage());
+
+            System.out.println(
+                    "Hiba a betoltes soran: " + e.getMessage()
+            );
+
             teams.clear();
         }
 
         return teams;
+    }
+
+    private static boolean parseBonus(String value) {
+
+        if (value.equals("true")) {
+            return true;
+        }
+
+        if (value.equals("false")) {
+            return false;
+        }
+
+        throw new IllegalArgumentException(
+                "Hibas bonusz ertek: " + value
+        );
     }
 }

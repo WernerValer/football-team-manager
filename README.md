@@ -1,145 +1,240 @@
+
 # Football Team Manager
 
-## Projekt bemutatása
+Java nyelven készült, konzolos focicsapat-kezelő alkalmazás.
 
-A Football Team Manager egy Java nyelven készített, konzolos alkalmazás, amely focicsapatok és játékosok kezelésére szolgál.
-
-A projekt a Programozás 2 tantárgy beadandó feladataként készült. Célja az objektumorientált programozás alapelveinek gyakorlati alkalmazása, valamint a fájlkezelés, kivételkezelés és automatikus tesztelés bemutatása.
-
-## Funkciók
-
-A program az alábbi funkciókat biztosítja:
-
-1. Új focicsapat létrehozása.
-2. Játékos hozzáadása egy kiválasztott csapathoz.
-3. Csapatok listázása.
-4. Játékosok adatainak megjelenítése.
-5. Gólok rögzítése.
-6. Játékosok rendezése gólszám alapján.
-7. Játékos törlése.
-8. Kilépés és az adatok automatikus mentése.
-
-A program indításkor automatikusan betölti a korábban elmentett adatokat.
+A projekt célja egy olyan objektumorientált program elkészítése, amely lehetővé teszi focicsapatok és játékosok kezelését, a játékosok teljesítményének kiszámítását, valamint ranglisták létrehozását.
 
 ## Felhasznált technológiák
 
 - Java 21
 - Maven
-- JUnit 5
 - IntelliJ IDEA
+- JUnit 5
 - Git és GitHub
+
+## Funkciók
+
+### 1. Csapatok kezelése
+- Új focicsapat létrehozása
+- Csapatok listázása
+- Több csapat kezelése
+
+### 2. Játékosok kezelése
+- Új játékos hozzáadása
+- Játékosok listázása
+- Játékos törlése
+- Gólok rögzítése
+- Játékosok rendezése gólszám alapján
+
+A játékosokhoz név, életkor, poszt és gólszám tartozik.
+
+### 3. Játékosposztok
+
+A program négy különböző posztot kezel:
+
+- Csatár (Striker)
+- Középpályás (Midfielder)
+- Védő (Defender)
+- Kapus (Goalkeeper)
+
+Minden posztnak saját speciális képessége és teljesítményszámítása van.
+
+### 4. Teljesítményszámítás
+
+A játékosok teljesítménye a posztjuk és a szerzett góljaik alapján változik.
+
+Alapképletek:
+
+- Csatár: 65 + gólok * 5
+- Középpályás: 60 + gólok * 3
+- Védő: 60 + gólok * 2
+- Kapus: 60 + gólok * 2
+
+A teljesítményt a bónuszok tovább növelhetik.
+
+### 5. Decorator Pattern – Játékosbónuszok
+
+A program három különböző bónuszt támogat:
+
+- Góllövőbónusz: +15 pont
+- Csapatkapitányi bónusz: +10 pont
+- Szerelési bónusz: +8 pont
+
+A bónuszok külön-külön be- és kikapcsolhatók.
+
+Egyszerre több bónusz is alkalmazható ugyanarra a játékosra.
+
+A Decorator Pattern segítségével a játékosok képességei és teljesítménye dinamikusan bővíthetők.
+
+### 6. Játékosrangok
+
+A játékosok a teljesítményük alapján rangot kapnak.
+
+| Rang | Pontszám |
+|------|----------|
+| Bronz | 0–69 |
+| Ezüst | 70–84 |
+| Arany | 85–99 |
+| Platina | 100–119 |
+| Gyémánt | 120 vagy több |
+
+A rang automatikusan változik, ha a játékos teljesítménye módosul.
+
+### 7. Csapatonkénti ranglista
+
+A program minden csapathoz külön ranglistát készít.
+
+A ranglista megjeleníti:
+
+- A játékos nevét és posztját
+- A teljesítménypontszámát
+- A játékos rangját
+- A szerzett gólokat
+- Az aktív bónuszokat
+
+A játékosok teljesítmény szerint, csökkenő sorrendben jelennek meg.
+
+A program kiírja a csapat legjobb játékosát is.
+
+### 8. Fájlkezelés
+
+A program szöveges fájlba menti a csapatokat és a játékosokat.
+
+Mentett adatok:
+
+- Csapat neve
+- Játékos neve
+- Életkor
+- Poszt
+- Gólok
+- Aktív bónuszok
+
+A program indításkor betölti a korábban mentett adatokat.
+
+A rangot nem szükséges külön tárolni, mert a program a teljesítmény alapján automatikusan kiszámítja.
 
 ## Objektumorientált megoldások
 
-### Absztrakció és öröklődés
+### Öröklődés
 
-A `Player` egy absztrakt osztály, amely a játékosok közös tulajdonságait és metódusait tartalmazza.
+A Player absztrakt osztályból származnak a játékosokat reprezentáló osztályok.
 
-Két leszármazott osztálya:
-
-- `FieldPlayer` – mezőnyjátékos
-- `Goalkeeper` – kapus
-
-Mindkét osztály megvalósítja a `getPosition()` metódust.
-
-### Egységbezárás
-
-A játékosok adatai privát mezőkben találhatók. Az adatok elérését és módosítását publikus metódusok biztosítják.
+A FieldPlayer osztály a mezőnyjátékosok közös alapja.
 
 ### Polimorfizmus
 
-A `Team` osztály `ArrayList<Player>` gyűjteményben tárolja a játékosokat, így a mezőnyjátékosok és kapusok egységesen kezelhetők.
+A különböző játékosposztok eltérően valósítják meg a speciális képességeket és a teljesítményszámítást.
 
-### Factory tervezési minta
+### Interface
 
-A `PlayerFactory` osztály felelős a játékosobjektumok létrehozásáért.
+A PlayerAbility interface két metódust definiál:
 
-A `createPlayer()` metódus a megadott játékostípus alapján hozza létre a megfelelő objektumot.
+- getSpecialAbility()
+- calculatePerformance()
 
-Ezáltal a játékosok létrehozásának logikája egy helyen található.
+### Factory Pattern
+
+A PlayerFactory osztály felelős a különböző posztú játékosok létrehozásáért.
+
+### Decorator Pattern
+
+A PlayerDecorator absztrakt osztály a PlayerAbility interface-t valósítja meg.
+
+Konkrét dekorátorok:
+
+- GoalScorerDecorator
+- CaptainDecorator
+- TacklingDecorator
+
+Ezek a meglévő játékosok teljesítményét és képességeit bővítik.
 
 ### Kivételkezelés
 
-A program saját `InvalidPlayerException` kivételosztályt használ az érvénytelen játékosadatok és játékostípusok kezelésére.
+A program ellenőrzi a játékosok adatait és a felhasználói bemeneteket.
 
-### Gyűjtemények és rendezés
+Hibás játékosadatok esetén az InvalidPlayerException használható.
 
-A csapatok és játékosok tárolása `ArrayList` gyűjteményekkel történik.
+## Program menüpontjai
 
-A játékosok gólszám szerinti rendezését a `sort()` metódus és egy lambda-kifejezés valósítja meg.
+1. Új csapat létrehozása
+2. Új játékos hozzáadása
+3. Csapatok listázása
+4. Játékosok listázása
+5. Gól rögzítése
+6. Játékosok rendezése gólok szerint
+7. Játékos törlése
+8. Csapatonkénti ranglista
+9. Játékosbónuszok kezelése
+10. Mentés és kilépés
 
-## Adatok mentése és betöltése
+## Projekt felépítése
 
-Az adatok mentését és betöltését a `FileManager` osztály végzi.
+```text
+src/
+├── main/
+│   └── java/
+│       └── footballmanager/
+│           ├── Main.java
+│           ├── Player.java
+│           ├── PlayerAbility.java
+│           ├── FieldPlayer.java
+│           ├── Striker.java
+│           ├── Midfielder.java
+│           ├── Defender.java
+│           ├── Goalkeeper.java
+│           ├── Team.java
+│           ├── PlayerFactory.java
+│           ├── PlayerDecorator.java
+│           ├── GoalScorerDecorator.java
+│           ├── CaptainDecorator.java
+│           ├── TacklingDecorator.java
+│           ├── PlayerRank.java
+│           ├── FileManager.java
+│           └── InvalidPlayerException.java
+└── test/
+    └── java/
+        └── footballmanager/
+            ├── PlayerTest.java
+            ├── TeamTest.java
+            ├── FileManagerTest.java
+            ├── PlayerRankTest.java
+            └── PlayerDecoratorTest.java
+```
 
-A program szöveges fájlban (`teams.txt`) tárolja a csapatok és játékosok adatait.
-
-A fájlműveletek `try-with-resources` szerkezetet használnak, amely gondoskodik az erőforrások lezárásáról.
-
-## Program indítása
-
-A program futtatásához Java 21 és Maven szükséges.
+## Futtatás
 
 1. A projekt megnyitása IntelliJ IDEA-ban.
 2. A Maven-függőségek betöltése.
-3. A `src/main/java/footballmanager/Main.java` fájl megnyitása.
-4. A `main()` metódus futtatása.
+3. A Main.java osztály futtatása.
+4. A kívánt menüpont kiválasztása a konzolban.
 
-A konzolban megjelenő menüből választhatók ki a funkciók.
+A program Java 21 környezetet igényel.
 
-## Automatikus tesztelés
+## Tesztelés
 
-A projekt JUnit 5 egységteszteket tartalmaz.
+A projekt JUnit 5 teszteket tartalmaz.
 
-A tesztosztályok:
+A tesztek a következő területeket ellenőrzik:
 
-- `PlayerTest` – játékosok létrehozása, gólok és hibás adatok kezelése, Factory működése.
-- `TeamTest` – csapat létrehozása, játékosok hozzáadása és törlése.
-- `FileManagerTest` – adatok mentése és visszatöltése.
+- Játékosok működése
+- Csapatok kezelése
+- Mentés és betöltés
+- Rangrendszer
+- Decorator Pattern és bónuszok
 
-A tesztek Maven segítségével futtathatók:
+A tesztek IntelliJ IDEA-ban vagy Maven segítségével futtathatók.
+
+Maven parancs:
 
 ```bash
 mvn test
 ```
 
-A fájlkezelési teszt ideiglenes tesztfájlt használ, így nem módosítja a felhasználó mentett adatait.
-
-## UML-osztálydiagram
-
-A projekt osztályainak felépítését és kapcsolatait az alábbi UML-diagram szemlélteti:
-
-![Football Team Manager UML-diagram](docs/football-team-manager-uml.svg)
-
-## Projekt felépítése
-
-```text
-football-team-manager/
-├── docs/
-│   └── football-team-manager-uml.svg
-├── src/
-│   ├── main/java/footballmanager/
-│   │   ├── Main.java
-│   │   ├── Player.java
-│   │   ├── FieldPlayer.java
-│   │   ├── Goalkeeper.java
-│   │   ├── Team.java
-│   │   ├── PlayerFactory.java
-│   │   ├── FileManager.java
-│   │   └── InvalidPlayerException.java
-│   └── test/java/footballmanager/
-│       ├── PlayerTest.java
-│       ├── TeamTest.java
-│       └── FileManagerTest.java
-├── pom.xml
-├── README.md
-└── LICENSE
-```
-
 ## Továbbfejlesztési lehetőségek
 
-A program később bővíthető további funkciókkal, például mérkőzések kezelésével, játékosstatisztikákkal, átigazolásokkal vagy grafikus felhasználói felülettel.
-
-## Licenc
-
-A projekt licencfeltételeit a `LICENSE` fájl tartalmazza.
+- Mérkőzések szimulálása
+- Bajnokság és tabella létrehozása
+- Játékosátigazolások
+- Grafikus felhasználói felület
+- Részletesebb játékosstatisztikák
